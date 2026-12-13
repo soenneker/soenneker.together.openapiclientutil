@@ -18,9 +18,10 @@ public sealed class TogetherOpenApiClientUtil : ITogetherOpenApiClientUtil
 
     public TogetherOpenApiClientUtil(ITogetherOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<TogetherOpenApiClient>(async token =>
+        _client = new AsyncSingleton<TogetherOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (ITogetherOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
 
