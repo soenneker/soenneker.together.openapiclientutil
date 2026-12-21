@@ -14,6 +14,7 @@ namespace Soenneker.Together.OpenApiClientUtil;
 /// <inheritdoc cref="ITogetherOpenApiClientUtil" />
 public sealed class TogetherOpenApiClientUtil : ITogetherOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<TogetherOpenApiClient> _client;
 
     public TogetherOpenApiClientUtil(ITogetherOpenApiHttpClient httpClientUtil)
@@ -23,7 +24,7 @@ public sealed class TogetherOpenApiClientUtil : ITogetherOpenApiClientUtil
             var clientProvider = (ITogetherOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
             return new TogetherOpenApiClient(requestAdapter);
         });
